@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#10b981">
+  <meta name="description" content="DesiFit — Fast offline Indian daily protein and calorie calculator for Soya Chunks, Pintola, Oats, Chana, Egg, Roti, Chawal, Poha, Mungfali, Amrud & more.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>DesiFit — Daily Protein &amp; Calorie Calculator</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">P+</div>
+        <div>
+          <h1 class="brand-title">DesiFit</h1>
+          <p class="brand-sub">Daily Protein &amp; Calorie Tracker</p>
+        </div>
+      </div>
+
+      <div class="date-nav" aria-label="Select date">
+        <button type="button" class="icon-btn" id="prevDayBtn" aria-label="Previous day" title="Previous day">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <label class="date-picker-label">
+          <span id="dateLabel">Today</span>
+          <input type="date" id="dateInput" class="date-input-hidden" aria-label="Pick date">
+        </label>
+        <button type="button" class="icon-btn" id="nextDayBtn" aria-label="Next day" title="Next day">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="pill-btn accent-pill" id="installAppBtn" title="Download / Install on Android">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Android App</span>
+        </button>
+        <button type="button" class="icon-btn" id="openGoalCalcBtn" aria-label="Target &amp; Goal Calculator" title="Protein &amp; Calorie Target Calculator">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+        </button>
+        <button type="button" class="icon-btn" id="themeToggleBtn" aria-label="Toggle Light/Dark Theme" title="Toggle Light/Dark Theme">
+          <svg id="themeIconSun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg id="themeIconMoon" class="hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Live Summary Strip -->
+    <div class="mobile-mini-bar" id="mobileMiniBar">
+      <div class="mini-stat">
+        <span class="mini-dot protein-dot"></span>
+        <span>Protein: <strong id="miniProtein">0g</strong> / <span id="miniProteinTarget">120g</span></span>
+      </div>
+      <div class="mini-stat">
+        <span class="mini-dot cal-dot"></span>
+        <span>Calories: <strong id="miniCalories">0</strong> / <span id="miniCalTarget">2200</span> kcal</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <!-- LEFT COLUMN / MOBILE "TODAY" TAB -->
+    <section class="panel summary-panel active-mobile-panel" data-mobile-panel="today" aria-label="Daily Summary and Food Log">
+      <div class="card summary-card">
+        <div class="card-head">
+          <h2>Aaj Ka Hisab (Daily Total)</h2>
+          <button type="button" class="text-btn" id="editTargetsBtn">Edit Targets</button>
+        </div>
+
+        <div class="rings-grid">
+          <!-- Protein Ring -->
+          <div class="ring-box">
+            <div class="ring-wrap">
+              <svg class="ring-svg" viewBox="0 0 120 120" aria-hidden="true">
+                <circle class="ring-bg" cx="60" cy="60" r="50"/>
+                <circle class="ring-fg protein-ring" id="proteinRing" cx="60" cy="60" r="50"/>
+              </svg>
+              <div class="ring-center">
+                <span class="ring-val" id="totalProteinVal">0g</span>
+                <span class="ring-target">of <span id="targetProteinVal">120g</span></span>
+              </div>
+            </div>
+            <div class="ring-label">Protein</div>
+            <div class="ring-status" id="proteinRemainingText">120g bacha hai</div>
+          </div>
+
+          <!-- Calorie Ring -->
+          <div class="ring-box">
+            <div class="ring-wrap">
+              <svg class="ring-svg" viewBox="0 0 120 120" aria-hidden="true">
+                <circle class="ring-bg" cx="60" cy="60" r="50"/>
+                <circle class="ring-fg cal-ring" id="calorieRing" cx="60" cy="60" r="50"/>
+              </svg>
+              <div class="ring-center">
+                <span class="ring-val" id="totalCalVal">0</span>
+                <span class="ring-target">of <span id="targetCalVal">2200</span></span>
+              </div>
+            </div>
+            <div class="ring-label">Calories (kcal)</div>
+            <div class="ring-status" id="calRemainingText">2200 kcal bache hain</div>
+          </div>
+        </div>
+
+        <div class="macros-bars">
+          <div class="macro-bar-item">
+            <div class="macro-bar-top">
+              <span>Carbs</span>
+              <strong id="totalCarbsVal">0g</strong>
+            </div>
+            <div class="bar-track"><div class="bar-fill carbs-fill" id="carbsBar"></div></div>
+          </div>
+          <div class="macro-bar-item">
+            <div class="macro-bar-top">
+              <span>Healthy Fats</span>
+              <strong id="totalFatVal">0g</strong>
+            </div>
+            <div class="bar-track"><div class="bar-fill fat-fill" id="fatBar"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Today's Logged Items -->
+      <div class="card log-card">
+        <div class="card-head">
+          <h2>Aaj Khaya Hua (<span id="logCountBadge">0</span>)</h2>
+          <div class="log-actions">
+            <button type="button" class="text-btn" id="copyYesterdayBtn" title="Copy yesterday's meals">Copy Yesterday</button>
+            <button type="button" class="text-btn danger-text" id="clearDayBtn" title="Clear all items for this date">Clear</button>
+          </div>
+        </div>
+
+        <div class="meal-filter-row" id="mealFilterRow">
+          <button type="button" class="chip active" data-meal="all">All</button>
+          <button type="button" class="chip" data-meal="Breakfast">Breakfast</button>
+          <button type="button" class="chip" data-meal="Lunch">Lunch</button>
+          <button type="button" class="chip" data-meal="Snacks">Snacks</button>
+          <button type="button" class="chip" data-meal="Dinner">Dinner</button>
+        </div>
+
+        <div id="logList" class="log-list">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN: EXPLORER, COMBO CALC, HISTORY -->
+    <section class="panel main-panel" aria-label="Foods, Calculator and History">
+      <!-- Desktop Tabs -->
+      <div class="desktop-tabs" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="foods" role="tab" aria-selected="true">Foods &amp; Protein Info</button>
+        <button type="button" class="tab-btn" data-tab="combo" role="tab" aria-selected="false">Combo Meal Calculator</button>
+        <button type="button" class="tab-btn" data-tab="history" role="tab" aria-selected="false">7-Day History &amp; Backup</button>
+      </div>
+
+      <!-- TAB 1: FOODS & PROTEIN EXPLORER -->
+      <div class="tab-content active" data-tab-panel="foods" data-mobile-panel="foods">
+        <div class="toolbar">
+          <div class="search-box">
+            <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="search" id="foodSearchInput" placeholder="Search: Soya, Pintola, Oats, Chana, Egg, Roti, Chawal, Poha, Mungfali, Amrud..." autocomplete="off" enterkeyhint="search">
+            <button type="button" class="clear-search-btn hidden" id="clearSearchBtn" aria-label="Clear search">&times;</button>
+          </div>
+          <div class="toolbar-right">
+            <select id="foodSortSelect" class="select-input" aria-label="Sort foods">
+              <option value="default">Sort: Popular</option>
+              <option value="protein-desc">Highest Protein / 100g</option>
+              <option value="calories-asc">Lowest Calories / 100g</option>
+              <option value="ratio-desc">Best Protein per Calorie</option>
+            </select>
+            <button type="button" class="primary-btn" id="openCustomFoodBtn">+ Custom Food</button>
+          </div>
+        </div>
+
+        <div class="category-row" id="categoryRow">
+          <button type="button" class="chip active" data-cat="all">All Foods</button>
+          <button type="button" class="chip" data-cat="high-protein">High Protein</button>
+          <button type="button" class="chip" data-cat="nuts-seeds">Pintola &amp; Nuts</button>
+          <button type="button" class="chip" data-cat="grains">Oats, Roti, Poha, Rice</button>
+          <button type="button" class="chip" data-cat="eggs-dairy">Eggs &amp; Dairy</button>
+          <button type="button" class="chip" data-cat="fruits">Amrud &amp; Fruits</button>
+          <button type="button" class="chip" data-cat="custom">My Custom</button>
+        </div>
+
+        <div id="foodGrid" class="food-grid">
+          <!-- Food cards injected by JS -->
+        </div>
+      </div>
+
+      <!-- TAB 2: COMBO / QUICK CALCULATOR -->
+      <div class="tab-content" data-tab-panel="combo" data-mobile-panel="combo">
+        <div class="card combo-card">
+          <div class="card-head">
+            <div>
+              <h2>Combo / Meal Calculator</h2>
+              <p class="muted-text">Multiple cheezein ek saath check karein ki total kitna protein aur calories milega, aur 1 click me log karein.</p>
+            </div>
+          </div>
+
+          <div class="presets-row">
+            <span class="preset-label">Quick Presets:</span>
+            <button type="button" class="chip preset-btn" data-preset="veg-power">Soya + Chawal + Dal</button>
+            <button type="button" class="chip preset-btn" data-preset="pintola-oats">Pintola Oats + PB + Milk</button>
+            <button type="button" class="chip preset-btn" data-preset="desi-breakfast">Poha + 2 Eggs + Amrud</button>
+            <button type="button" class="chip preset-btn" data-preset="chana-snack">Chana + Mungfali + Sattu</button>
+          </div>
+
+          <div class="combo-add-row">
+            <select id="comboFoodSelect" class="select-input flex-1" aria-label="Choose food to add to combo"></select>
+            <input type="number" id="comboGramsInput" class="num-input" value="50" min="1" max="2000" step="any" aria-label="Grams">
+            <span class="unit-tag">g/ml</span>
+            <button type="button" class="primary-btn" id="addToComboBtn">+ Add Item</button>
+          </div>
+
+          <div id="comboList" class="combo-list"></div>
+
+          <div class="combo-summary-bar">
+            <div class="combo-totals">
+              <div class="combo-stat"><span class="muted-text">Total Protein</span><strong class="protein-text" id="comboTotalProtein">0g</strong></div>
+              <div class="combo-stat"><span class="muted-text">Total Calories</span><strong class="cal-text" id="comboTotalCalories">0 kcal</strong></div>
+              <div class="combo-stat"><span class="muted-text">Carbs / Fat</span><strong id="comboTotalCF">0g / 0g</strong></div>
+            </div>
+            <div class="combo-commit-controls">
+              <select id="comboMealSelect" class="select-input" aria-label="Meal type">
+                <option value="Breakfast">Breakfast</option>
+                <option value="Lunch">Lunch</option>
+                <option value="Snacks" selected>Snacks</option>
+                <option value="Dinner">Dinner</option>
+              </select>
+              <button type="button" class="primary-btn" id="logComboBtn">Add All to Today's Log</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: 7-DAY HISTORY & GOALS / BACKUP -->
+      <div class="tab-content" data-tab-panel="history" data-mobile-panel="goals">
+        <div class="card">
+          <div class="card-head">
+            <h2>Last 7 Days Progress</h2>
+            <button type="button" class="primary-btn" id="historyOpenGoalBtn">Goal Calculator</button>
+          </div>
+          <div id="historyChart" class="history-chart"></div>
+          <div id="historyTableWrap" class="history-table-wrap"></div>
+        </div>
+
+        <div class="card backup-card">
+          <div class="card-head">
+            <h2>Offline Data Backup &amp; Android Install</h2>
+          </div>
+          <p class="muted-text">Aapka sara data aapke phone/browser me 100% offline save rehta hai. Backup download ya restore yahan se karein.</p>
+          <div class="backup-actions">
+            <button type="button" class="secondary-btn" id="exportDataBtn">Export JSON Backup</button>
+            <label class="secondary-btn file-btn">
+              Import Backup
+              <input type="file" id="importDataInput" accept="application/json" hidden>
+            </label>
+            <button type="button" class="secondary-btn" id="openInstallHelpBtn">How to Install on Android</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="bottom-nav" aria-label="Mobile navigation">
+    <button type="button" class="bottom-nav-btn active" data-mobile-tab="today">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>
+      <span>Today</span>
+    </button>
+    <button type="button" class="bottom-nav-btn" data-mobile-tab="foods">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <span>Foods</span>
+    </button>
+    <button type="button" class="bottom-nav-btn" data-mobile-tab="combo">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/></svg>
+      <span>Combo</span>
+    </button>
+    <button type="button" class="bottom-nav-btn" data-mobile-tab="goals">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+      <span>History</span>
+    </button>
+  </nav>
+
+  <!-- DIALOG 1: Food Quantity & Live Protein/Calorie Checker / Logger -->
+  <dialog id="foodModal" class="app-dialog" aria-labelledby="foodModalTitle">
+    <form method="dialog" class="dialog-card" id="foodModalForm">
+      <div class="dialog-head">
+        <div class="dialog-title-row">
+          <span class="modal-emoji" id="foodModalEmoji">🫘</span>
+          <div>
+            <h3 id="foodModalTitle">Food Name</h3>
+            <p class="muted-text" id="foodModalSub"></p>
+          </div>
+        </div>
+        <button type="button" class="icon-btn" data-close-dialog="foodModal" aria-label="Close">&times;</button>
+      </div>
+
+      <p class="food-note" id="foodModalNote"></p>
+
+      <div class="form-row">
+        <label class="form-field">
+          <span>Serving Preset</span>
+          <select id="modalUnitSelect" class="select-input"></select>
+        </label>
+        <label class="form-field">
+          <span>Quantity (Count)</span>
+          <div class="stepper">
+            <button type="button" class="step-btn" id="modalCountMinus" aria-label="Decrease count">-</button>
+            <input type="number" id="modalCountInput" value="1" min="0.1" max="50" step="any">
+            <button type="button" class="step-btn" id="modalCountPlus" aria-label="Increase count">+</button>
+          </div>
+        </label>
+      </div>
+
+      <div class="form-row">
+        <label class="form-field">
+          <span>Ya Direct Grams / ml Daalein</span>
+          <input type="number" id="modalGramsInput" class="text-input" min="1" max="5000" step="any">
+        </label>
+        <label class="form-field">
+          <span>Meal Time</span>
+          <select id="modalMealSelect" class="select-input">
+            <option value="Breakfast">Breakfast</option>
+            <option value="Lunch">Lunch</option>
+            <option value="Snacks">Snacks</option>
+            <option value="Dinner">Dinner</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="live-preview-box">
+        <div class="preview-stat">
+          <span>Protein</span>
+          <strong class="protein-text" id="modalLiveProtein">0g</strong>
+        </div>
+        <div class="preview-stat">
+          <span>Calories</span>
+          <strong class="cal-text" id="modalLiveCalories">0 kcal</strong>
+        </div>
+        <div class="preview-stat">
+          <span>Carbs</span>
+          <strong id="modalLiveCarbs">0g</strong>
+        </div>
+        <div class="preview-stat">
+          <span>Fat</span>
+          <strong id="modalLiveFat">0g</strong>
+        </div>
+      </div>
+
+      <div class="dialog-actions">
+        <button type="button" class="secondary-btn" data-close-dialog="foodModal">Cancel</button>
+        <button type="submit" class="primary-btn flex-1" id="confirmAddFoodBtn">+ Add to Today's Log</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- DIALOG 2: Custom Food Creator -->
+  <dialog id="customFoodModal" class="app-dialog" aria-labelledby="customFoodTitle">
+    <form class="dialog-card" id="customFoodForm">
+      <div class="dialog-head">
+        <h3 id="customFoodTitle">Add Custom Food</h3>
+        <button type="button" class="icon-btn" data-close-dialog="customFoodModal" aria-label="Close">&times;</button>
+      </div>
+      <p class="muted-text">Kisi bhi packet (jaise Whey, Peanut Butter, Milk, Biscuits) ke peeche likhi nutrition values daal kar save karein.</p>
+
+      <div class="form-row">
+        <label class="form-field flex-1">
+          <span>Food Name *</span>
+          <input type="text" id="cfName" class="text-input" required placeholder="e.g. Amul Protein Lassi">
+        </label>
+        <label class="form-field" style="max-width: 90px;">
+          <span>Icon</span>
+          <input type="text" id="cfEmoji" class="text-input" value="🍽️" maxlength="4">
+        </label>
+      </div>
+
+      <div class="form-row">
+        <label class="form-field">
+          <span>Serving Label *</span>
+          <input type="text" id="cfServingLabel" class="text-input" required placeholder="e.g. 1 Pack (200ml)">
+        </label>
+        <label class="form-field">
+          <span>Serving Weight (g / ml) *</span>
+          <input type="number" id="cfGrams" class="text-input" required min="0.1" max="2000" step="any" value="100">
+        </label>
+      </div>
+
+      <div class="form-row">
+        <label class="form-field">
+          <span>Protein in this serving (g) *</span>
+          <input type="number" id="cfProtein" class="text-input" required min="0" max="500" step="any" placeholder="e.g. 15">
+        </label>
+        <label class="form-field">
+          <span>Calories in this serving (kcal) *</span>
+          <input type="number" id="cfCalories" class="text-input" required min="0" max="5000" step="any" placeholder="e.g. 110">
+        </label>
+      </div>
+
+      <div class="form-row">
+        <label class="form-field">
+          <span>Carbs (g)</span>
+          <input type="number" id="cfCarbs" class="text-input" min="0" max="500" step="any" value="0">
+        </label>
+        <label class="form-field">
+          <span>Fat (g)</span>
+          <input type="number" id="cfFat" class="text-input" min="0" max="500" step="any" value="0">
+        </label>
+      </div>
+
+      <div class="dialog-actions">
+        <button type="button" class="secondary-btn" data-close-dialog="customFoodModal">Cancel</button>
+        <button type="submit" class="primary-btn flex-1">Save Food</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- DIALOG 3: Daily Goal & Bodyweight Calculator -->
+  <dialog id="goalModal" class="app-dialog" aria-labelledby="goalModalTitle">
+    <form class="dialog-card" id="goalForm">
+      <div class="dialog-head">
+        <h3 id="goalModalTitle">Daily Protein &amp; Calorie Target</h3>
+        <button type="button" class="icon-btn" data-close-dialog="goalModal" aria-label="Close">&times;</button>
+      </div>
+
+      <div class="goal-calc-box">
+        <h4>Smart Goal Calculator (Bodyweight ke hisab se)</h4>
+        <div class="form-row">
+          <label class="form-field">
+            <span>Weight (kg)</span>
+            <input type="number" id="gcWeight" class="text-input" value="65" min="30" max="200" step="any">
+          </label>
+          <label class="form-field">
+            <span>Height (cm)</span>
+            <input type="number" id="gcHeight" class="text-input" value="172" min="120" max="230" step="any">
+          </label>
+          <label class="form-field">
+            <span>Age</span>
+            <input type="number" id="gcAge" class="text-input" value="22" min="12" max="90" step="any">
+          </label>
+        </div>
+        <div class="form-row">
+          <label class="form-field">
+            <span>Gender</span>
+            <select id="gcGender" class="select-input">
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+            </select>
+          </label>
+          <label class="form-field">
+            <span>Activity</span>
+            <select id="gcActivity" class="select-input">
+              <option value="1.2">Sedentary (No exercise)</option>
+              <option value="1.375">Light (1-3 days/week)</option>
+              <option value="1.55" selected>Moderate (Gym 4-5 days)</option>
+              <option value="1.725">Heavy (Daily intense)</option>
+            </select>
+          </label>
+          <label class="form-field">
+            <span>Goal</span>
+            <select id="gcGoal" class="select-input">
+              <option value="cut">Fat Loss (-400 kcal)</option>
+              <option value="maintain">Maintain Weight</option>
+              <option value="bulk" selected>Muscle Gain (+300 kcal)</option>
+            </select>
+          </label>
+        </div>
+        <button type="button" class="secondary-btn full-width" id="computeGoalBtn">Calculate Recommended Target</button>
+      </div>
+
+      <div class="form-row" style="margin-top: 12px;">
+        <label class="form-field">
+          <span>Your Daily Protein Target (g)</span>
+          <input type="number" id="targetProteinInput" class="text-input" required min="20" max="400" step="any" value="120">
+        </label>
+        <label class="form-field">
+          <span>Your Daily Calorie Target (kcal)</span>
+          <input type="number" id="targetCaloriesInput" class="text-input" required min="800" max="6000" step="any" value="2200">
+        </label>
+      </div>
+
+      <div class="dialog-actions">
+        <button type="button" class="secondary-btn" data-close-dialog="goalModal">Cancel</button>
+        <button type="submit" class="primary-btn flex-1">Save Targets</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- DIALOG 4: Android PWA Install Guide -->
+  <dialog id="installModal" class="app-dialog" aria-labelledby="installModalTitle">
+    <div class="dialog-card">
+      <div class="dialog-head">
+        <h3 id="installModalTitle">Download / Install on Android</h3>
+        <button type="button" class="icon-btn" data-close-dialog="installModal" aria-label="Close">&times;</button>
+      </div>
+      <div class="install-steps">
+        <p id="installStatusMsg" class="food-note">Ye app ek <strong>Installable PWA (Progressive Web App)</strong> hai — bilkul native Android app ki tarah bina internet ke bhi chalega aur zero lag hoga.</p>
+        <ol class="step-list">
+          <li><strong>Step 1:</strong> Website ko <strong>Chrome (Android)</strong> me open karein (agar PC par hain toh folder ko GitHub Pages / Netlify Drop par 10 sec me upload karke link phone me kholein, ya same Wi-Fi par localhost link kholein).</li>
+          <li><strong>Step 2:</strong> Agar niche <strong>"Install App Now"</strong> button active hai toh uspe tap karein, warna Chrome ke top-right <strong>3 dots (⋮)</strong> &rarr; <strong>"Add to Home screen" / "Install app"</strong> par tap karein.</li>
+          <li><strong>Step 3:</strong> DesiFit aapke Android phone ke App Drawer aur Home Screen par install ho jayega aur 100% offline kaam karega!</li>
+        </ol>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" class="secondary-btn" data-close-dialog="installModal">Close</button>
+        <button type="button" class="primary-btn flex-1 hidden" id="triggerInstallNowBtn">Install App Now</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="./foods.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

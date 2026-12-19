@@ -1,0 +1,32 @@
+{
+  "name": "DesiFit — Daily Protein & Calorie Tracker",
+  "short_name": "DesiFit",
+  "description": "Fast offline Indian food protein & calorie calculator (Soya Chunks, Pintola, Oats, Chana, Egg, Roti, Chawal, Poha, Mungfali, Amrud & more).",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0b0f14",
+  "theme_color": "#10b981",
+  "categories": ["health", "fitness", "lifestyle"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
